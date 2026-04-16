@@ -7,10 +7,509 @@
  */
 import * as zod from "zod";
 
-/**
- * Returns server health status
- * @summary Health check
- */
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
+});
+
+export const SignupBody = zod.object({
+  name: zod.string(),
+  email: zod.string(),
+  password: zod.string(),
+  role: zod.enum(["super_admin"]),
+});
+
+export const SignupResponse = zod.object({
+  user: zod.object({
+    id: zod.string(),
+    hospitalId: zod.string().nullish(),
+    name: zod.string(),
+    email: zod.string(),
+    role: zod.enum(["super_admin", "admin", "doctor", "patient", "pharmacist"]),
+    phone: zod.string().nullish(),
+    specialty: zod.string().nullish(),
+    createdAt: zod.string(),
+  }),
+  token: zod.string(),
+  refreshToken: zod.string(),
+});
+
+export const LoginBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+});
+
+export const LoginResponse = zod.object({
+  user: zod.object({
+    id: zod.string(),
+    hospitalId: zod.string().nullish(),
+    name: zod.string(),
+    email: zod.string(),
+    role: zod.enum(["super_admin", "admin", "doctor", "patient", "pharmacist"]),
+    phone: zod.string().nullish(),
+    specialty: zod.string().nullish(),
+    createdAt: zod.string(),
+  }),
+  token: zod.string(),
+  refreshToken: zod.string(),
+});
+
+export const RefreshTokenBody = zod.object({
+  refreshToken: zod.string(),
+});
+
+export const RefreshTokenResponse = zod.object({
+  user: zod.object({
+    id: zod.string(),
+    hospitalId: zod.string().nullish(),
+    name: zod.string(),
+    email: zod.string(),
+    role: zod.enum(["super_admin", "admin", "doctor", "patient", "pharmacist"]),
+    phone: zod.string().nullish(),
+    specialty: zod.string().nullish(),
+    createdAt: zod.string(),
+  }),
+  token: zod.string(),
+  refreshToken: zod.string(),
+});
+
+export const GetMeResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string().nullish(),
+  name: zod.string(),
+  email: zod.string(),
+  role: zod.enum(["super_admin", "admin", "doctor", "patient", "pharmacist"]),
+  phone: zod.string().nullish(),
+  specialty: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+
+export const ListHospitalsResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  address: zod.string(),
+  phone: zod.string(),
+  email: zod.string(),
+  gst: zod.string(),
+  logo: zod.string().nullish(),
+  currency: zod.string(),
+  createdAt: zod.string(),
+});
+export const ListHospitalsResponse = zod.array(ListHospitalsResponseItem);
+
+export const createHospitalBodyCurrencyDefault = `INR`;
+
+export const CreateHospitalBody = zod.object({
+  name: zod.string(),
+  address: zod.string(),
+  phone: zod.string(),
+  email: zod.string(),
+  gst: zod.string(),
+  logo: zod.string().optional(),
+  currency: zod.string().default(createHospitalBodyCurrencyDefault),
+});
+
+export const CreateHospitalResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  address: zod.string(),
+  phone: zod.string(),
+  email: zod.string(),
+  gst: zod.string(),
+  logo: zod.string().nullish(),
+  currency: zod.string(),
+  createdAt: zod.string(),
+});
+
+export const UpdateHospitalParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const updateHospitalBodyCurrencyDefault = `INR`;
+
+export const UpdateHospitalBody = zod.object({
+  name: zod.string(),
+  address: zod.string(),
+  phone: zod.string(),
+  email: zod.string(),
+  gst: zod.string(),
+  logo: zod.string().optional(),
+  currency: zod.string().default(updateHospitalBodyCurrencyDefault),
+});
+
+export const UpdateHospitalResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  address: zod.string(),
+  phone: zod.string(),
+  email: zod.string(),
+  gst: zod.string(),
+  logo: zod.string().nullish(),
+  currency: zod.string(),
+  createdAt: zod.string(),
+});
+
+export const ListUsersResponseItem = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string().nullish(),
+  name: zod.string(),
+  email: zod.string(),
+  role: zod.enum(["super_admin", "admin", "doctor", "patient", "pharmacist"]),
+  phone: zod.string().nullish(),
+  specialty: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+export const ListUsersResponse = zod.array(ListUsersResponseItem);
+
+export const CreateUserBody = zod.object({
+  hospitalId: zod.string(),
+  name: zod.string(),
+  email: zod.string(),
+  password: zod.string(),
+  role: zod.enum(["super_admin", "admin", "doctor", "patient", "pharmacist"]),
+  phone: zod.string().optional(),
+  specialty: zod.string().optional(),
+});
+
+export const CreateUserResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string().nullish(),
+  name: zod.string(),
+  email: zod.string(),
+  role: zod.enum(["super_admin", "admin", "doctor", "patient", "pharmacist"]),
+  phone: zod.string().nullish(),
+  specialty: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+
+export const UpdateUserParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const UpdateUserBody = zod.object({
+  hospitalId: zod.string().optional(),
+  name: zod.string().optional(),
+  phone: zod.string().optional(),
+  specialty: zod.string().optional(),
+  role: zod
+    .enum(["super_admin", "admin", "doctor", "patient", "pharmacist"])
+    .optional(),
+});
+
+export const UpdateUserResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string().nullish(),
+  name: zod.string(),
+  email: zod.string(),
+  role: zod.enum(["super_admin", "admin", "doctor", "patient", "pharmacist"]),
+  phone: zod.string().nullish(),
+  specialty: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+
+export const ListPatientsResponseItem = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string(),
+  age: zod.number().optional(),
+  gender: zod.string().optional(),
+  address: zod.string().optional(),
+  createdAt: zod.string(),
+});
+export const ListPatientsResponse = zod.array(ListPatientsResponseItem);
+
+export const CreatePatientBody = zod.object({
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string(),
+  age: zod.number().optional(),
+  gender: zod.string().optional(),
+  address: zod.string().optional(),
+});
+
+export const CreatePatientResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string(),
+  age: zod.number().optional(),
+  gender: zod.string().optional(),
+  address: zod.string().optional(),
+  createdAt: zod.string(),
+});
+
+export const ListAppointmentsResponseItem = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  patientId: zod.string(),
+  doctorId: zod.string(),
+  scheduledAt: zod.string(),
+  reason: zod.string().optional(),
+  status: zod.string(),
+  createdAt: zod.string(),
+});
+export const ListAppointmentsResponse = zod.array(ListAppointmentsResponseItem);
+
+export const CreateAppointmentBody = zod.object({
+  patientId: zod.string(),
+  doctorId: zod.string(),
+  scheduledAt: zod.string(),
+  reason: zod.string().optional(),
+});
+
+export const CreateAppointmentResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  patientId: zod.string(),
+  doctorId: zod.string(),
+  scheduledAt: zod.string(),
+  reason: zod.string().optional(),
+  status: zod.string(),
+  createdAt: zod.string(),
+});
+
+export const UpdateAppointmentParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const UpdateAppointmentBody = zod.object({
+  status: zod.string().optional(),
+  scheduledAt: zod.string().optional(),
+  reason: zod.string().optional(),
+});
+
+export const UpdateAppointmentResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  patientId: zod.string(),
+  doctorId: zod.string(),
+  scheduledAt: zod.string(),
+  reason: zod.string().optional(),
+  status: zod.string(),
+  createdAt: zod.string(),
+});
+
+export const ListMedicinesQueryParams = zod.object({
+  search: zod.coerce.string().optional(),
+  category: zod.coerce.string().optional(),
+});
+
+export const ListMedicinesResponseItem = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  medicineName: zod.string(),
+  category: zod.string(),
+  batchNumber: zod.string(),
+  expiryDate: zod.string(),
+  quantityAvailable: zod.number(),
+  unitPrice: zod.number(),
+  gstPercentage: zod.number(),
+  supplierDetails: zod.string(),
+  createdAt: zod.string(),
+});
+export const ListMedicinesResponse = zod.array(ListMedicinesResponseItem);
+
+export const CreateMedicineBody = zod.object({
+  medicineName: zod.string(),
+  category: zod.string(),
+  batchNumber: zod.string(),
+  expiryDate: zod.string(),
+  quantityAvailable: zod.number(),
+  unitPrice: zod.number(),
+  gstPercentage: zod.number(),
+  supplierDetails: zod.string(),
+});
+
+export const CreateMedicineResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  medicineName: zod.string(),
+  category: zod.string(),
+  batchNumber: zod.string(),
+  expiryDate: zod.string(),
+  quantityAvailable: zod.number(),
+  unitPrice: zod.number(),
+  gstPercentage: zod.number(),
+  supplierDetails: zod.string(),
+  createdAt: zod.string(),
+});
+
+export const UpdateMedicineParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const UpdateMedicineBody = zod.object({
+  medicineName: zod.string(),
+  category: zod.string(),
+  batchNumber: zod.string(),
+  expiryDate: zod.string(),
+  quantityAvailable: zod.number(),
+  unitPrice: zod.number(),
+  gstPercentage: zod.number(),
+  supplierDetails: zod.string(),
+});
+
+export const UpdateMedicineResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  medicineName: zod.string(),
+  category: zod.string(),
+  batchNumber: zod.string(),
+  expiryDate: zod.string(),
+  quantityAvailable: zod.number(),
+  unitPrice: zod.number(),
+  gstPercentage: zod.number(),
+  supplierDetails: zod.string(),
+  createdAt: zod.string(),
+});
+
+export const ListPrescriptionsResponseItem = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  patientId: zod.string(),
+  doctorId: zod.string(),
+  diagnosis: zod.string(),
+  medicines: zod.array(
+    zod.object({
+      name: zod.string(),
+      dosage: zod.string(),
+      duration: zod.string(),
+      notes: zod.string().optional(),
+      quantity: zod.number(),
+    }),
+  ),
+  createdAt: zod.string(),
+});
+export const ListPrescriptionsResponse = zod.array(
+  ListPrescriptionsResponseItem,
+);
+
+export const CreatePrescriptionBody = zod.object({
+  patientId: zod.string(),
+  doctorId: zod.string(),
+  diagnosis: zod.string(),
+  medicines: zod.array(
+    zod.object({
+      name: zod.string(),
+      dosage: zod.string(),
+      duration: zod.string(),
+      notes: zod.string().optional(),
+      quantity: zod.number(),
+    }),
+  ),
+});
+
+export const CreatePrescriptionResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  patientId: zod.string(),
+  doctorId: zod.string(),
+  diagnosis: zod.string(),
+  medicines: zod.array(
+    zod.object({
+      name: zod.string(),
+      dosage: zod.string(),
+      duration: zod.string(),
+      notes: zod.string().optional(),
+      quantity: zod.number(),
+    }),
+  ),
+  createdAt: zod.string(),
+});
+
+export const ListBillsResponseItem = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  receiptNumber: zod.string(),
+  patientId: zod.string(),
+  doctorId: zod.string(),
+  prescriptionId: zod.string(),
+  hospitalName: zod.string(),
+  totalAmount: zod.number(),
+  items: zod.array(
+    zod.object({
+      medicineName: zod.string(),
+      quantity: zod.number(),
+      price: zod.number(),
+      gstPercentage: zod.number(),
+      lineTotal: zod.number(),
+    }),
+  ),
+  createdAt: zod.string(),
+});
+export const ListBillsResponse = zod.array(ListBillsResponseItem);
+
+export const GenerateBillFromPrescriptionBody = zod.object({
+  prescriptionId: zod.string(),
+});
+
+export const GenerateBillFromPrescriptionResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  receiptNumber: zod.string(),
+  patientId: zod.string(),
+  doctorId: zod.string(),
+  prescriptionId: zod.string(),
+  hospitalName: zod.string(),
+  totalAmount: zod.number(),
+  items: zod.array(
+    zod.object({
+      medicineName: zod.string(),
+      quantity: zod.number(),
+      price: zod.number(),
+      gstPercentage: zod.number(),
+      lineTotal: zod.number(),
+    }),
+  ),
+  createdAt: zod.string(),
+});
+
+export const GetAnalyticsSummaryResponse = zod.object({
+  hasData: zod.boolean(),
+  hospitals: zod.number(),
+  users: zod.number(),
+  patients: zod.number(),
+  appointments: zod.number(),
+  medicines: zod.number(),
+  lowStock: zod.number(),
+  expiringSoon: zod.number(),
+  salesTotal: zod.number(),
+  recentActivity: zod.array(zod.string()),
+});
+
+export const AiTriageBody = zod.object({
+  symptoms: zod.string(),
+  language: zod.string().optional(),
+});
+
+export const AiTriageResponse = zod.object({
+  questions: zod.array(zod.string()),
+  recommendedSpecialty: zod.string(),
+  guidance: zod.string(),
+});
+
+export const ListChatMessagesResponseItem = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  senderId: zod.string(),
+  recipientId: zod.string(),
+  message: zod.string(),
+  createdAt: zod.string(),
+});
+export const ListChatMessagesResponse = zod.array(ListChatMessagesResponseItem);
+
+export const SendChatMessageBody = zod.object({
+  recipientId: zod.string(),
+  message: zod.string(),
+});
+
+export const SendChatMessageResponse = zod.object({
+  id: zod.string(),
+  hospitalId: zod.string(),
+  senderId: zod.string(),
+  recipientId: zod.string(),
+  message: zod.string(),
+  createdAt: zod.string(),
 });

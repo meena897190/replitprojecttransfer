@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -9,14 +8,25 @@ servers:
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: hospitals
+  - name: users
+  - name: patients
+  - name: appointments
+  - name: inventory
+  - name: prescriptions
+  - name: billing
+  - name: analytics
+  - name: ai
+  - name: chat
+security:
+  - bearerAuth: []
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
-      summary: Health check
-      description: Returns server health status
+      security: []
       responses:
         "200":
           description: Healthy
@@ -24,13 +34,710 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /auth/signup:
+    post:
+      operationId: signup
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupRequest"
+      responses:
+        "200":
+          description: Signup complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /auth/refresh:
+    post:
+      operationId: refreshToken
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: Refreshed token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+  /hospitals:
+    get:
+      operationId: listHospitals
+      tags: [hospitals]
+      responses:
+        "200":
+          description: Hospitals visible to the user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hospital"
+    post:
+      operationId: createHospital
+      tags: [hospitals]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HospitalInput"
+      responses:
+        "200":
+          description: Created hospital
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hospital"
+  /hospitals/{id}:
+    patch:
+      operationId: updateHospital
+      tags: [hospitals]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HospitalInput"
+      responses:
+        "200":
+          description: Updated hospital
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hospital"
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      responses:
+        "200":
+          description: Tenant users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "200":
+          description: Created user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+  /users/{id}:
+    patch:
+      operationId: updateUser
+      tags: [users]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+  /patients:
+    get:
+      operationId: listPatients
+      tags: [patients]
+      responses:
+        "200":
+          description: Tenant patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Patient"
+    post:
+      operationId: createPatient
+      tags: [patients]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientInput"
+      responses:
+        "200":
+          description: Created patient
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      responses:
+        "200":
+          description: Tenant appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentInput"
+      responses:
+        "200":
+          description: Created appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+  /appointments/{id}:
+    patch:
+      operationId: updateAppointment
+      tags: [appointments]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentUpdateInput"
+      responses:
+        "200":
+          description: Updated appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+  /inventory:
+    get:
+      operationId: listMedicines
+      tags: [inventory]
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: category
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Tenant inventory
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medicine"
+    post:
+      operationId: createMedicine
+      tags: [inventory]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicineInput"
+      responses:
+        "200":
+          description: Created medicine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medicine"
+  /inventory/{id}:
+    patch:
+      operationId: updateMedicine
+      tags: [inventory]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicineInput"
+      responses:
+        "200":
+          description: Updated medicine
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medicine"
+  /prescriptions:
+    get:
+      operationId: listPrescriptions
+      tags: [prescriptions]
+      responses:
+        "200":
+          description: Tenant prescriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prescription"
+    post:
+      operationId: createPrescription
+      tags: [prescriptions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrescriptionInput"
+      responses:
+        "200":
+          description: Created prescription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+  /bills:
+    get:
+      operationId: listBills
+      tags: [billing]
+      responses:
+        "200":
+          description: Tenant bills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bill"
+  /bills/from-prescription:
+    post:
+      operationId: generateBillFromPrescription
+      tags: [billing]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillFromPrescriptionRequest"
+      responses:
+        "200":
+          description: Generated bill
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      tags: [analytics]
+      responses:
+        "200":
+          description: Real tenant summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+  /ai/triage:
+    post:
+      operationId: aiTriage
+      tags: [ai]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiTriageRequest"
+      responses:
+        "200":
+          description: Dynamic triage result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTriageResult"
+  /chat/messages:
+    get:
+      operationId: listChatMessages
+      tags: [chat]
+      responses:
+        "200":
+          description: Tenant chat messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageInput"
+      responses:
+        "200":
+          description: Sent message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
+        status: { type: string }
+      required: [status]
+    Role:
+      type: string
+      enum: [super_admin, admin, doctor, patient, pharmacist]
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: [string, "null"] }
+        name: { type: string }
+        email: { type: string }
+        role:
+          $ref: "#/components/schemas/Role"
+        phone: { type: [string, "null"] }
+        specialty: { type: [string, "null"] }
+        createdAt: { type: string }
+      required: [id, name, email, role, createdAt]
+    SignupRequest:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string }
+        password: { type: string }
+        role:
           type: string
-      required:
-        - status
-
+          enum: [super_admin]
+      required: [name, email, password, role]
+    LoginRequest:
+      type: object
+      properties:
+        email: { type: string }
+        password: { type: string }
+      required: [email, password]
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken: { type: string }
+      required: [refreshToken]
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token: { type: string }
+        refreshToken: { type: string }
+      required: [user, token, refreshToken]
+    CreateUserRequest:
+      type: object
+      properties:
+        hospitalId: { type: string }
+        name: { type: string }
+        email: { type: string }
+        password: { type: string }
+        role:
+          $ref: "#/components/schemas/Role"
+        phone: { type: string }
+        specialty: { type: string }
+      required: [hospitalId, name, email, password, role]
+    UpdateUserRequest:
+      type: object
+      properties:
+        hospitalId: { type: string }
+        name: { type: string }
+        phone: { type: string }
+        specialty: { type: string }
+        role:
+          $ref: "#/components/schemas/Role"
+    Hospital:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        gst: { type: string }
+        logo: { type: [string, "null"] }
+        currency: { type: string }
+        createdAt: { type: string }
+      required: [id, name, address, phone, email, gst, currency, createdAt]
+    HospitalInput:
+      type: object
+      properties:
+        name: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        gst: { type: string }
+        logo: { type: string }
+        currency: { type: string, default: INR }
+      required: [name, address, phone, email, gst, currency]
+    Patient:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        age: { type: integer }
+        gender: { type: string }
+        address: { type: string }
+        createdAt: { type: string }
+      required: [id, hospitalId, name, email, phone, createdAt]
+    PatientInput:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        age: { type: integer }
+        gender: { type: string }
+        address: { type: string }
+      required: [name, email, phone]
+    Appointment:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        patientId: { type: string }
+        doctorId: { type: string }
+        scheduledAt: { type: string }
+        reason: { type: string }
+        status: { type: string }
+        createdAt: { type: string }
+      required: [id, hospitalId, patientId, doctorId, scheduledAt, status, createdAt]
+    AppointmentInput:
+      type: object
+      properties:
+        patientId: { type: string }
+        doctorId: { type: string }
+        scheduledAt: { type: string }
+        reason: { type: string }
+      required: [patientId, doctorId, scheduledAt]
+    AppointmentUpdateInput:
+      type: object
+      properties:
+        status: { type: string }
+        scheduledAt: { type: string }
+        reason: { type: string }
+    Medicine:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        medicineName: { type: string }
+        category: { type: string }
+        batchNumber: { type: string }
+        expiryDate: { type: string }
+        quantityAvailable: { type: integer }
+        unitPrice: { type: number }
+        gstPercentage: { type: number }
+        supplierDetails: { type: string }
+        createdAt: { type: string }
+      required: [id, hospitalId, medicineName, category, batchNumber, expiryDate, quantityAvailable, unitPrice, gstPercentage, supplierDetails, createdAt]
+    MedicineInput:
+      type: object
+      properties:
+        medicineName: { type: string }
+        category: { type: string }
+        batchNumber: { type: string }
+        expiryDate: { type: string }
+        quantityAvailable: { type: integer }
+        unitPrice: { type: number }
+        gstPercentage: { type: number }
+        supplierDetails: { type: string }
+      required: [medicineName, category, batchNumber, expiryDate, quantityAvailable, unitPrice, gstPercentage, supplierDetails]
+    PrescriptionMedicineInput:
+      type: object
+      properties:
+        name: { type: string }
+        dosage: { type: string }
+        duration: { type: string }
+        notes: { type: string }
+        quantity: { type: integer }
+      required: [name, dosage, duration, quantity]
+    Prescription:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        patientId: { type: string }
+        doctorId: { type: string }
+        diagnosis: { type: string }
+        medicines:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrescriptionMedicineInput"
+        createdAt: { type: string }
+      required: [id, hospitalId, patientId, doctorId, diagnosis, medicines, createdAt]
+    PrescriptionInput:
+      type: object
+      properties:
+        patientId: { type: string }
+        doctorId: { type: string }
+        diagnosis: { type: string }
+        medicines:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrescriptionMedicineInput"
+      required: [patientId, doctorId, diagnosis, medicines]
+    BillFromPrescriptionRequest:
+      type: object
+      properties:
+        prescriptionId: { type: string }
+      required: [prescriptionId]
+    BillItem:
+      type: object
+      properties:
+        medicineName: { type: string }
+        quantity: { type: integer }
+        price: { type: number }
+        gstPercentage: { type: number }
+        lineTotal: { type: number }
+      required: [medicineName, quantity, price, gstPercentage, lineTotal]
+    Bill:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        receiptNumber: { type: string }
+        patientId: { type: string }
+        doctorId: { type: string }
+        prescriptionId: { type: string }
+        hospitalName: { type: string }
+        totalAmount: { type: number }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BillItem"
+        createdAt: { type: string }
+      required: [id, hospitalId, receiptNumber, patientId, doctorId, prescriptionId, hospitalName, totalAmount, items, createdAt]
+    AnalyticsSummary:
+      type: object
+      properties:
+        hasData: { type: boolean }
+        hospitals: { type: integer }
+        users: { type: integer }
+        patients: { type: integer }
+        appointments: { type: integer }
+        medicines: { type: integer }
+        lowStock: { type: integer }
+        expiringSoon: { type: integer }
+        salesTotal: { type: number }
+        recentActivity:
+          type: array
+          items:
+            type: string
+      required: [hasData, hospitals, users, patients, appointments, medicines, lowStock, expiringSoon, salesTotal, recentActivity]
+    AiTriageRequest:
+      type: object
+      properties:
+        symptoms: { type: string }
+        language: { type: string }
+      required: [symptoms]
+    AiTriageResult:
+      type: object
+      properties:
+        questions:
+          type: array
+          items: { type: string }
+        recommendedSpecialty: { type: string }
+        guidance: { type: string }
+      required: [questions, recommendedSpecialty, guidance]
+    ChatMessage:
+      type: object
+      properties:
+        id: { type: string }
+        hospitalId: { type: string }
+        senderId: { type: string }
+        recipientId: { type: string }
+        message: { type: string }
+        createdAt: { type: string }
+      required: [id, hospitalId, senderId, recipientId, message, createdAt]
+    ChatMessageInput:
+      type: object
+      properties:
+        recipientId: { type: string }
+        message: { type: string }
+      required: [recipientId, message]

@@ -1,0 +1,1414 @@
+Build a FULL STACK, PRODUCTION-READY, MULTI-TENANT Hospital Management System named:
+
+"Quantum Help Desk Systems"
+
+---
+
+🚨 CRITICAL RULE (VERY IMPORTANT)
+
+DO NOT add ANY default data.
+
+- No default hospital
+- No default admin
+- No demo users
+- No sample doctors/patients
+- No pre-filled values
+
+System must start with:
+➡️ EMPTY DATABASE
+
+First action:
+➡️ Super Admin must SIGN UP manually
+
+---
+
+🏢 MULTI-TENANT SYSTEM (MANDATORY)
+
+- Support MULTIPLE hospitals
+- Each hospital must have:
+  - Completely isolated data
+  - Unique doctors, patients, billing
+
+Use:
+
+- hospitalId in ALL database collections
+- Middleware to enforce data filtering
+
+NO data leakage allowed.
+
+---
+
+🔐 AUTH SYSTEM (STRICT & CLEAN)
+
+Roles:
+
+- Super Admin (created ONLY via signup, not default)
+- Admin
+- Doctor
+- Patient
+
+Features:
+
+- Secure signup/login (NO bugs)
+- JWT authentication
+- Refresh tokens
+- Password hashing (bcrypt)
+- Password reset via email
+
+Super Admin:
+
+- Creates hospitals
+- Assigns Admins
+- Controls ALL data
+
+Admin:
+
+- Belongs to ONE hospital ONLY
+- Cannot access other hospitals
+
+---
+
+🏥 HOSPITAL CREATION FLOW
+
+System must NOT assume any hospital.
+
+Flow:
+
+1. Super Admin logs in
+2. Creates Hospital manually
+3. Adds:
+   - Hospital Name
+   - Address
+   - Phone
+   - Email
+   - GST
+   - Logo
+   - Currency (INR default but editable)
+
+Only AFTER this:
+➡️ Admin can be assigned
+
+---
+
+📅 APPOINTMENTS
+
+- No preloaded appointments
+- Must be created by users
+
+Use:
+
+- MongoDB storage
+- Socket.IO real-time updates
+
+---
+
+💬 CHAT SYSTEM (CLEAN START)
+
+- No existing chats
+- Real-time messaging only after users exist
+
+Fix:
+
+- No duplicate messages
+- Proper event handling
+
+---
+
+🤖 AI FEATURES
+
+- AI must work ONLY when user interacts
+- No pre-generated responses stored
+
+Features:
+
+- AI triage (dynamic questions)
+- Doctor recommendation
+- Multi-agent AI
+- Multi-language
+
+---
+
+💊 BILLING SYSTEM (EMPTY START)
+
+- No sample bills
+- Bill generated ONLY after:
+  - Patient visit
+  - Doctor adds diagnosis
+  - Pharmacy inputs medicine
+
+Each bill:
+
+- Unique receipt number
+- Dynamic hospital details
+
+---
+
+📊 ANALYTICS
+
+- Must use REAL database data
+- If no data:
+  - Show "No data available"
+  - DO NOT fake charts
+
+---
+
+📄 REPORT ANALYZER
+
+- Only works after file upload
+- No preloaded reports
+
+---
+
+🛠️ ADMIN CONTROL
+
+Admin can:
+
+- Update hospital details anytime
+- Replace old values with new values
+
+---
+
+🧠 DATA SECURITY
+
+- Strict isolation using hospitalId
+- Middleware validation required
+- No cross-hospital access
+
+---
+
+🎨 UI RULES
+
+- White theme
+- Clean UI
+- Empty states for all pages
+  Example:
+  - "No patients yet"
+  - "No appointments yet"
+
+---
+
+📁 PROJECT STRUCTURE
+
+Create clean folders:
+
+/server
+/client
+
+---
+
+⚠️ DEVELOPMENT RULES
+
+- NO mock data
+- NO placeholders like "ABC Hospital"
+- NO hardcoded values
+- Everything must come from user input or database
+
+---
+
+📦 OUTPUT REQUIRED
+
+Generate FULL WORKING CODE:
+
+- Backend (Node + Express + MongoDB)
+- Frontend (React + Tailwind)
+- Auth system (no bugs)
+- API routes
+- Socket.IO
+- AI integration
+- Billing system
+- Environment variables
+- Setup guide
+- Deployment-ready
+
+---
+
+This must behave like a REAL SaaS PRODUCT.
+
+System must be BLANK initially and fully configurable by Super Admin.
+
+------
+
+💊 PHARMACY & INVENTORY MODULE (STRICT)
+
+This module must be FULLY FUNCTIONAL and NOT a demo.
+
+---
+
+👨‍⚕️ ROLES & FLOW
+
+Doctor:
+
+- Adds prescription (medicines + dosage + notes)
+
+Pharmacist (or Admin acting as pharmacist):
+
+- Views prescriptions
+- Adds medicine pricing
+- Confirms billing
+
+---
+
+📦 MEDICINE INVENTORY SYSTEM
+
+Create a medicine inventory collection:
+
+Fields:
+
+- hospitalId (MANDATORY for multi-tenancy)
+- medicineName
+- category
+- batchNumber
+- expiryDate
+- quantityAvailable
+- unitPrice (INR)
+- GST percentage (editable)
+- supplierDetails
+- createdAt
+
+Rules:
+
+- No default medicines
+- Medicines added manually by Admin/Pharmacist
+- Prevent selling expired medicines
+- Prevent selling out-of-stock items
+
+---
+
+💊 PRESCRIPTION SYSTEM
+
+Doctor creates prescription:
+
+Fields:
+
+- patientId
+- doctorId
+- hospitalId
+- medicines:
+  [
+  { name, dosage, duration, notes }
+  ]
+- diagnosis
+- createdAt
+
+---
+
+🧾 BILLING INTEGRATION (VERY IMPORTANT)
+
+Pharmacy generates bill using prescription:
+
+- Fetch medicines from inventory
+- Auto-calculate:
+  total = quantity × price
+  GST applied per medicine
+
+Bill must include:
+
+- Unique receipt number
+- Hospital details (dynamic)
+- Patient details
+- Doctor details
+- Medicine list with:
+  - name
+  - quantity
+  - price
+  - GST
+- Total amount (INR)
+
+---
+
+📉 INVENTORY UPDATE (REAL-TIME)
+
+After billing:
+
+- Reduce medicine stock automatically
+- Update database instantly
+- Sync using Socket.IO
+
+---
+
+🚫 VALIDATIONS (STRICT)
+
+- Cannot generate bill if:
+  
+  - Medicine not in inventory
+  - Stock insufficient
+  - Medicine expired
+
+- Must show proper error messages
+
+---
+
+📊 PHARMACY DASHBOARD
+
+Show:
+
+- Total medicines
+- Low stock alerts
+- Expiring soon medicines
+- Sales summary (real data only)
+
+---
+
+🔍 SEARCH & FILTER
+
+- Search medicines by name
+- Filter by category / expiry / stock
+
+---
+
+🧠 AI SUPPORT (OPTIONAL BUT ADVANCED)
+
+- Suggest alternative medicines if out of stock
+- Warn about possible drug interactions
+
+---
+
+🔐 DATA ISOLATION
+
+- Each hospital has its OWN inventory
+- NO sharing between hospitals
+- Enforce using hospitalId middleware
+
+---
+
+🎨 UI REQUIREMENTS
+
+- Clean table view
+- Add/Edit medicine form
+- Low stock highlighted
+- Expiry alerts in red
+
+---
+
+This must behave like a REAL pharmacy system used in hospitals.
+
+------
+
+🚨 ZERO-ERROR AUTH & UPDATE SYSTEM (MANDATORY)
+
+The system MUST NOT have any bugs in:
+
+- Sign up
+- Sign in
+- Token handling
+- Updating user/hospital data
+
+---
+
+🔐 AUTHENTICATION (NO FAILURES)
+
+Ensure:
+
+1. SIGNUP:
+
+- Validate all fields (email, password, role)
+- Reject duplicate emails
+- Hash password using bcrypt
+- Store hospitalId properly
+- Return success response clearly
+
+2. SIGNIN (CRITICAL):
+
+- Validate email exists
+
+- Compare hashed password correctly
+
+- Generate JWT token
+
+- Return:
+  
+  - user data
+  - role
+  - hospitalId
+  - token
+
+- If invalid:
+  
+  - Return proper error message (NO crash)
+
+---
+
+🔄 TOKEN SYSTEM (STRICT)
+
+- Use JWT access token + refresh token
+- Store tokens securely
+- Middleware must:
+  - Verify token
+  - Extract user + hospitalId
+  - Reject invalid/expired tokens
+
+---
+
+✏️ UPDATE SYSTEM (VERY IMPORTANT)
+
+When updating ANY data:
+
+- hospital details
+- user details
+- doctor info
+- GST / phone / email
+
+Ensure:
+
+1. Find existing record
+2. Validate input fields
+3. Update ONLY allowed fields
+4. Replace old values with new values
+5. Save properly in DB
+6. Return updated data
+
+---
+
+🚫 ERROR PREVENTION RULES
+
+- NEVER crash server
+- ALWAYS use try-catch in backend
+- Return structured error response:
+  {
+  success: false,
+  message: "Clear error message"
+  }
+
+---
+
+📡 FRONTEND ERROR HANDLING
+
+- Show user-friendly messages:
+  
+  - "Invalid email or password"
+  - "Update failed, try again"
+  - "Session expired, login again"
+
+- Do NOT leave blank screens
+
+---
+
+🔁 REAL-TIME UPDATE REFLECTION
+
+After update:
+
+- UI must reflect NEW data immediately
+- Use state update or re-fetch API
+
+---
+
+🔒 DATA SAFETY
+
+- Admin can update ONLY their hospital data
+- Prevent cross-hospital updates
+- Validate hospitalId in every update API
+
+---
+
+🧪 VALIDATION SYSTEM
+
+Use:
+
+- express-validator or Joi
+
+Validate:
+
+- Email format
+- Phone number
+- Required fields
+- GST format
+
+---
+
+🧹 CLEAN CODE PRACTICES
+
+- Separate controllers, routes, services
+- No duplicate logic
+- Reusable validation middleware
+
+---
+
+System must behave like a REAL production application with ZERO AUTH BUGS.
+
+------
+
+🏥 MULTI-HOSPITAL + ROLE ARCHITECTURE (STRICT)
+
+System must support:
+
+- Multiple Hospitals
+- Each hospital has:
+  - Multiple Admins
+  - Multiple Doctors
+  - Multiple Patients
+
+---
+
+👑 SUPER ADMIN (ONLY ONE IN SYSTEM)
+
+CRITICAL RULE:
+
+- There must be ONLY ONE Super Admin in the entire database
+- Super Admin is created ONLY ONCE via signup
+- After first Super Admin is created:
+  ❌ No other Super Admin can be created
+
+Enforce in backend:
+
+- Before creating Super Admin:
+  - Check if one already exists
+  - If exists → reject request
+
+---
+
+👑 SUPER ADMIN PERMISSIONS
+
+- Create / delete hospitals
+- Assign / remove Admins to hospitals
+- View all hospitals data (read access)
+- Reset passwords for anyone
+- Update ANY hospital details
+- Control system-wide settings
+
+---
+
+🏥 HOSPITAL STRUCTURE
+
+Each hospital must have:
+
+- hospitalId (unique)
+- name
+- address
+- phone
+- email
+- GST
+- logo
+- currency (INR)
+
+---
+
+👨‍💼 ADMIN (MULTIPLE PER HOSPITAL)
+
+- Admin belongs to ONE hospital only
+
+- Can:
+  
+  - Manage doctors
+  - Manage patients
+  - Manage pharmacy
+  - Manage billing
+  - Update hospital details
+
+- Cannot:
+  ❌ Access other hospitals
+  ❌ Act as Super Admin
+
+---
+
+👨‍⚕️ DOCTOR
+
+- Belongs to ONE hospital only
+- Can:
+  - View appointments
+  - Add prescriptions
+  - Chat with patients
+
+---
+
+🧑‍🤝‍🧑 PATIENT
+
+- Belongs to ONE hospital only
+- Can:
+  - Book appointments
+  - View reports
+  - Chat with doctor
+
+---
+
+🔐 DATA ISOLATION (VERY STRICT)
+
+Every collection MUST include:
+
+- hospitalId
+
+Examples:
+
+- users
+- appointments
+- prescriptions
+- bills
+- inventory
+
+---
+
+🛡️ MIDDLEWARE ENFORCEMENT
+
+Every API must:
+
+1. Extract hospitalId from logged-in user
+2. Filter queries using hospitalId
+3. Prevent access if mismatch
+
+---
+
+🚫 SECURITY RULES
+
+- Admin from Hospital A cannot access Hospital B data
+- Doctors cannot access other hospitals
+- Patients cannot access other hospitals
+
+---
+
+🧠 DATABASE RULE
+
+- No shared collections without hospitalId
+- No global data except:
+  - Super Admin account
+
+---
+
+⚙️ EDGE CASE HANDLING
+
+- If hospital is deleted:
+  
+  - Remove all related data safely
+
+- If admin removed:
+  
+  - Ensure hospital still has at least one admin
+
+---
+
+System must behave like a REAL SaaS platform used by multiple hospitals.
+
+------
+
+🔄 DATA UPDATE SYSTEM (STRICT & ACCURATE)
+
+All update operations MUST be:
+
+- Accurate
+- Safe
+- Reflect changes immediately
+- Replace old values correctly
+
+---
+
+✏️ GENERAL UPDATE FLOW
+
+For ANY update (user, hospital, doctor, billing):
+
+1. Validate request input
+
+2. Identify record using:
+   
+   - _id
+   - hospitalId (MANDATORY)
+
+3. Fetch existing record from database
+
+4. If not found:
+   
+   - Return error (DO NOT crash)
+
+5. Update ONLY provided fields
+
+6. Replace old values with new values
+
+7. Save updated document
+
+8. Return updated object in response
+
+---
+
+🔐 MULTI-TENANT SAFETY (CRITICAL)
+
+- Every update must include hospitalId check
+
+Example:
+
+- Admin from Hospital A CANNOT update Hospital B data
+
+Enforce:
+
+- Query must include both:
+  _id + hospitalId
+
+---
+
+🧾 HOSPITAL DETAILS UPDATE
+
+Admin/Super Admin can update:
+
+- Name
+- Address
+- Phone
+- Email
+- GST
+- Logo
+
+After update:
+
+- These values must reflect in:
+  - Billing
+  - UI
+  - Emails
+
+---
+
+👨‍⚕️ DOCTOR UPDATE
+
+- Update:
+  - Name
+  - Specialization
+  - Availability
+  - Contact
+
+---
+
+🧑‍🤝‍🧑 USER UPDATE
+
+- Update:
+  - Name
+  - Phone
+  - Email
+
+Rules:
+
+- Email must remain unique
+- Validate before updating
+
+---
+
+💊 INVENTORY UPDATE
+
+- Update:
+  - Price
+  - Quantity
+  - Expiry
+  - GST
+
+Rules:
+
+- Quantity cannot be negative
+- Expiry must be valid date
+
+---
+
+🧾 BILL UPDATE (LIMITED)
+
+- Bills should NOT be fully editable after generation
+
+Allowed:
+
+- Status updates (paid/unpaid)
+
+---
+
+📡 REAL-TIME UI SYNC
+
+After update:
+
+- Immediately reflect changes in frontend
+- Use:
+  - State update OR
+  - Re-fetch API OR
+  - Socket.IO event
+
+---
+
+🚫 ERROR HANDLING
+
+Always use try-catch
+
+Return:
+{
+success: false,
+message: "Update failed: reason"
+}
+
+---
+
+🧪 VALIDATION (MANDATORY)
+
+Use:
+
+- express-validator or Joi
+
+Validate:
+
+- Email format
+- Phone number
+- Required fields
+
+---
+
+⚡ PERFORMANCE RULE
+
+Use:
+
+- findOneAndUpdate() with:
+  { new: true }
+
+---
+
+🧹 CLEAN CODE RULE
+
+- Separate:
+  controller / service / validation
+- No duplicate update logic
+
+---
+
+All updates must behave like a REAL production SaaS system.
+
+------
+
+🧾 BILLING SYSTEM (REAL HOSPITAL STANDARD)
+
+The billing system must be FULLY FUNCTIONAL and REALISTIC.
+
+---
+
+💊 BILL GENERATION FLOW
+
+1. Patient visits hospital
+
+2. Doctor creates prescription:
+   
+   - Diagnosis
+   - Medicines
+
+3. Pharmacy:
+   
+   - Selects medicines from inventory
+   - Adds quantity
+   - Confirms pricing
+
+4. System generates BILL
+
+---
+
+🧾 BILL STRUCTURE (MANDATORY)
+
+Each bill must include:
+
+---
+
+🏥 HOSPITAL DETAILS (DYNAMIC)
+
+- Hospital Name
+- Address
+- Phone
+- Email
+- GST Number
+- Logo
+
+(All fetched dynamically from database based on hospitalId)
+
+---
+
+👤 PATIENT DETAILS
+
+- Patient Name
+- Age
+- Gender
+- Phone
+
+---
+
+👨‍⚕️ DOCTOR DETAILS
+
+- Doctor Name
+- Specialization
+
+---
+
+💊 MEDICINE TABLE
+
+For each item:
+
+- Medicine Name
+- Quantity
+- Unit Price (INR)
+- GST %
+- Total Price
+
+---
+
+💰 BILL CALCULATION
+
+- Subtotal = sum of medicines
+- GST total = calculated per item
+- Grand Total = subtotal + GST
+
+Currency:
+
+- INR ONLY
+
+---
+
+🧾 UNIQUE RECEIPT NUMBER
+
+Each bill must have:
+
+- Unique Receipt Number
+- Format example:
+  QHDS-<hospitalId>-<timestamp>
+
+Must NEVER repeat.
+
+---
+
+📅 BILL META
+
+- Date & Time
+- Payment Status (Paid / Unpaid)
+- Payment Mode (Cash / UPI / Card)
+
+---
+
+🖨️ PRINT BILL FEATURE (VERY IMPORTANT)
+
+Provide:
+
+- "Print Bill" button
+
+Print design must be:
+
+- Clean
+- Professional
+- White background
+- Proper alignment
+- Hospital branding on top
+
+Use:
+
+- window.print() OR printable React component
+
+---
+
+📄 PRINT FORMAT RULES
+
+- Hide buttons while printing
+- Fit A4 / thermal printer layout
+- Include:
+  - Header (hospital info)
+  - Body (patient + medicines)
+  - Footer:
+    "Thank You"
+    Contact details
+
+---
+
+📥 DOWNLOAD OPTION
+
+Optional but recommended:
+
+- Download bill as PDF
+
+---
+
+🚫 EDIT RULES
+
+After bill is generated:
+
+- Medicines cannot be changed
+- Amount cannot be edited
+
+Only allowed:
+
+- Payment status update
+
+---
+
+📉 INVENTORY LINK
+
+After bill generation:
+
+- Reduce medicine stock automatically
+- Sync database
+
+---
+
+🔐 DATA SECURITY
+
+- Bill belongs to ONE hospital only
+- Enforce hospitalId filtering
+
+---
+
+📊 BILL HISTORY
+
+- Store all bills in database
+- Allow:
+  - Search by patient
+  - Filter by date
+  - View previous bills
+
+---
+
+⚠️ ERROR HANDLING
+
+- Prevent bill if:
+  - No medicines selected
+  - Stock insufficient
+  - Invalid data
+
+---
+
+🎨 UI REQUIREMENTS
+
+- Clean invoice layout
+- Table-based structure
+- Highlight total clearly
+
+---
+
+This billing system must be usable in REAL hospitals.
+
+------
+
+📊 MAIN DASHBOARD (ROLE-BASED SYSTEM)
+
+The system must have DIFFERENT dashboards based on user role:
+
+- Super Admin Dashboard
+- Admin Dashboard (Hospital-specific)
+- Doctor Dashboard
+- Patient Dashboard
+
+NO static or fake data allowed.
+All data must come from database.
+
+---
+
+👑 SUPER ADMIN DASHBOARD
+
+Purpose:
+Control entire system
+
+Show:
+
+- Total Hospitals
+- Total Admins
+- Total Doctors
+- Total Patients
+- Total Revenue (all hospitals)
+
+Features:
+
+- Create / delete hospitals
+- Assign / remove Admins
+- View hospital-wise analytics
+- Reset any password
+
+---
+
+🏥 ADMIN DASHBOARD (HOSPITAL-SPECIFIC)
+
+Purpose:
+Manage ONE hospital
+
+Show:
+
+- Total Doctors (this hospital only)
+- Total Patients
+- Today’s Appointments
+- Available Beds
+- Pharmacy Stock Alerts
+- Revenue (this hospital only)
+
+Charts (Chart.js, real data only):
+
+- Daily appointments
+- Monthly revenue
+- Patient growth
+
+Quick Actions:
+
+- Add Doctor
+- Add Patient
+- Add Medicine
+- Book Appointment
+
+---
+
+👨‍⚕️ DOCTOR DASHBOARD
+
+Purpose:
+Doctor operations
+
+Show:
+
+- Today’s Appointments
+- Upcoming Appointments
+- Total Patients handled
+- Recent prescriptions
+
+Features:
+
+- Accept / reject appointments
+- Add prescriptions
+- Chat with patients
+
+---
+
+🧑‍🤝‍🧑 PATIENT DASHBOARD
+
+Purpose:
+Patient interaction
+
+Show:
+
+- Upcoming appointments
+- Previous visits
+- Prescriptions
+- Bills
+
+Features:
+
+- Book appointment
+- Chat with doctor
+- View reports
+
+---
+
+📊 REAL-TIME DATA RULE
+
+- Use database queries ONLY
+- NO hardcoded values
+
+If no data:
+
+- Show message:
+  "No data available"
+
+---
+
+⚡ REAL-TIME UPDATES
+
+Use Socket.IO:
+
+- Appointment updates
+- Chat updates
+- Bed availability
+- Inventory alerts
+
+---
+
+🔐 DATA ISOLATION
+
+- Admin sees ONLY their hospital data
+- Doctor sees ONLY their patients
+- Patient sees ONLY their data
+
+---
+
+🎨 UI DESIGN (WHITE THEME)
+
+- Clean card layout
+- Minimal design
+- Professional hospital look
+
+Components:
+
+- KPI cards (top section)
+- Charts section
+- Activity logs
+- Quick action buttons
+
+---
+
+📱 RESPONSIVE DESIGN
+
+- Mobile friendly
+- Tablet friendly
+- Desktop optimized
+
+---
+
+🚫 ERROR HANDLING
+
+- If API fails:
+  Show "Failed to load data"
+- No blank screens
+
+---
+
+🧹 CLEAN STRUCTURE
+
+Frontend:
+
+/pages/dashboard/
+
+- SuperAdminDashboard.jsx
+- AdminDashboard.jsx
+- DoctorDashboard.jsx
+- PatientDashboard.jsx
+
+---
+
+This dashboard must look like a REAL hospital system (corporate level).
+
+---Build doctor module.
+
+Features:
+
+- Admin can add doctors
+- Doctor belongs to ONE hospital
+
+Fields:
+
+- name
+- specialization
+- phone
+- availability
+         
+Doctor can:        Build patient module.
+
+Features:
+
+- Register patients
+- Store medical history
+
+Fields:
+
+- name
+- age
+- gender
+- phone
+- hospitalId
+
+APIs:
+
+- POST /patients
+- GET /patients
+- PUT /patients/:id
+- DELETE /patients/:id
+
+Ensure:
+
+- Patients tied to hospitalId
+   
+- View appointments       
+- Accept/reject
+ - Add prescriptions
+  
+APIs:    
+   
+- POST /doctors
+- GET /doctors
+- PUT /doctors/:id
+- DELETE /doctors/:id.        Build appointment system with Socket.IO.
+
+Features:
+
+- Book appointment
+- Doctor accept/reject
+- Real-time updates
+
+Fields:
+
+- patientId
+- doctorId
+- hospitalId
+- date
+- status
+
+APIs:
+
+- POST /appointments
+- GET /appointments
+- PUT /appointments/:id
+
+Realtime:
+
+- Emit updates on booking/change                               Build real-time chat system using Socket.IO.
+
+Features:
+
+- Patient ↔ Doctor chat
+- AI chat assistant
+
+Fix:
+
+- No duplicate messages
+- No lag
+
+Store:
+
+- senderId
+- receiverId
+- hospitalId
+- message  
+
+APIs:                 Integrate OpenAI API.
+
+Features:
+
+- AI triage
+- Doctor recommendation
+- Multi-language
+
+Example:
+
+- Back pain → Orthopedic
+- Eye issue → Ophthalmologist
+
+API:
+
+- POST /ai/query
+
+Response:
+
+- Suggested doctor
+- Advice.       Build bed availability system.
+
+Fields:
+
+- totalBeds
+- occupiedBeds
+- availableBeds
+- hospitalId
+
+Features:
+
+- Real-time updates
+- Admin control
+
+APIs:
+
+- GET /beds
+- PUT /beds/update.               Build medical records system.
+
+Features:
+
+- Upload PDF/image
+- Store patient reports
+- AI summary
+
+Fields:
+
+- patientId
+- file
+- diagnosis
+- hospitalId
+
+API:
+
+- POST /records/upload
+- GET /records
+
+- GET /messages
+- POST /messages.              Build analytics using Chart.js.
+
+Show:
+
+- Appointments
+- Revenue
+- Patients
+
+Rules:
+
+- Use DB data only
+- No fake data
+
+If empty:
+
+- Show "No data available"

@@ -8,3 +8,260 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type Role = (typeof Role)[keyof typeof Role];
+
+export const Role = {
+  super_admin: "super_admin",
+  admin: "admin",
+  doctor: "doctor",
+  patient: "patient",
+  pharmacist: "pharmacist",
+} as const;
+
+export interface User {
+  id: string;
+  /** @nullable */
+  hospitalId?: string | null;
+  name: string;
+  email: string;
+  role: Role;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  specialty?: string | null;
+  createdAt: string;
+}
+
+export type SignupRequestRole =
+  (typeof SignupRequestRole)[keyof typeof SignupRequestRole];
+
+export const SignupRequestRole = {
+  super_admin: "super_admin",
+} as const;
+
+export interface SignupRequest {
+  name: string;
+  email: string;
+  password: string;
+  role: SignupRequestRole;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RefreshRequest {
+  refreshToken: string;
+}
+
+export interface AuthResponse {
+  user: User;
+  token: string;
+  refreshToken: string;
+}
+
+export interface CreateUserRequest {
+  hospitalId: string;
+  name: string;
+  email: string;
+  password: string;
+  role: Role;
+  phone?: string;
+  specialty?: string;
+}
+
+export interface UpdateUserRequest {
+  hospitalId?: string;
+  name?: string;
+  phone?: string;
+  specialty?: string;
+  role?: Role;
+}
+
+export interface Hospital {
+  id: string;
+  name: string;
+  address: string;
+  phone: string;
+  email: string;
+  gst: string;
+  /** @nullable */
+  logo?: string | null;
+  currency: string;
+  createdAt: string;
+}
+
+export interface HospitalInput {
+  name: string;
+  address: string;
+  phone: string;
+  email: string;
+  gst: string;
+  logo?: string;
+  currency: string;
+}
+
+export interface Patient {
+  id: string;
+  hospitalId: string;
+  name: string;
+  email: string;
+  phone: string;
+  age?: number;
+  gender?: string;
+  address?: string;
+  createdAt: string;
+}
+
+export interface PatientInput {
+  name: string;
+  email: string;
+  phone: string;
+  age?: number;
+  gender?: string;
+  address?: string;
+}
+
+export interface Appointment {
+  id: string;
+  hospitalId: string;
+  patientId: string;
+  doctorId: string;
+  scheduledAt: string;
+  reason?: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface AppointmentInput {
+  patientId: string;
+  doctorId: string;
+  scheduledAt: string;
+  reason?: string;
+}
+
+export interface AppointmentUpdateInput {
+  status?: string;
+  scheduledAt?: string;
+  reason?: string;
+}
+
+export interface Medicine {
+  id: string;
+  hospitalId: string;
+  medicineName: string;
+  category: string;
+  batchNumber: string;
+  expiryDate: string;
+  quantityAvailable: number;
+  unitPrice: number;
+  gstPercentage: number;
+  supplierDetails: string;
+  createdAt: string;
+}
+
+export interface MedicineInput {
+  medicineName: string;
+  category: string;
+  batchNumber: string;
+  expiryDate: string;
+  quantityAvailable: number;
+  unitPrice: number;
+  gstPercentage: number;
+  supplierDetails: string;
+}
+
+export interface PrescriptionMedicineInput {
+  name: string;
+  dosage: string;
+  duration: string;
+  notes?: string;
+  quantity: number;
+}
+
+export interface Prescription {
+  id: string;
+  hospitalId: string;
+  patientId: string;
+  doctorId: string;
+  diagnosis: string;
+  medicines: PrescriptionMedicineInput[];
+  createdAt: string;
+}
+
+export interface PrescriptionInput {
+  patientId: string;
+  doctorId: string;
+  diagnosis: string;
+  medicines: PrescriptionMedicineInput[];
+}
+
+export interface BillFromPrescriptionRequest {
+  prescriptionId: string;
+}
+
+export interface BillItem {
+  medicineName: string;
+  quantity: number;
+  price: number;
+  gstPercentage: number;
+  lineTotal: number;
+}
+
+export interface Bill {
+  id: string;
+  hospitalId: string;
+  receiptNumber: string;
+  patientId: string;
+  doctorId: string;
+  prescriptionId: string;
+  hospitalName: string;
+  totalAmount: number;
+  items: BillItem[];
+  createdAt: string;
+}
+
+export interface AnalyticsSummary {
+  hasData: boolean;
+  hospitals: number;
+  users: number;
+  patients: number;
+  appointments: number;
+  medicines: number;
+  lowStock: number;
+  expiringSoon: number;
+  salesTotal: number;
+  recentActivity: string[];
+}
+
+export interface AiTriageRequest {
+  symptoms: string;
+  language?: string;
+}
+
+export interface AiTriageResult {
+  questions: string[];
+  recommendedSpecialty: string;
+  guidance: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  hospitalId: string;
+  senderId: string;
+  recipientId: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface ChatMessageInput {
+  recipientId: string;
+  message: string;
+}
+
+export type ListMedicinesParams = {
+  search?: string;
+  category?: string;
+};

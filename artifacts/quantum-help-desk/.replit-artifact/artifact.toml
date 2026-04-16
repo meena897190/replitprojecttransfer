@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Quantum Help Desk Systems"
+version = "1.0.0"
+id = "artifacts/quantum-help-desk"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24219
+
+[services.development]
+run = "pnpm --filter @workspace/quantum-help-desk run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/quantum-help-desk", "run", "build" ]
+publicDir = "artifacts/quantum-help-desk/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24219"
+BASE_PATH = "/"

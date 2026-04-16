@@ -6,4 +6,34 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./aiTriageRequest";
+export * from "./aiTriageResult";
+export * from "./analyticsSummary";
+export * from "./appointment";
+export * from "./appointmentInput";
+export * from "./appointmentUpdateInput";
+export * from "./authResponse";
+export * from "./bill";
+export * from "./billFromPrescriptionRequest";
+export * from "./billItem";
+export * from "./chatMessage";
+export * from "./chatMessageInput";
+export * from "./createUserRequest";
 export * from "./healthStatus";
+export * from "./hospital";
+export * from "./hospitalInput";
+export * from "./listMedicinesParams";
+export * from "./loginRequest";
+export * from "./medicine";
+export * from "./medicineInput";
+export * from "./patient";
+export * from "./patientInput";
+export * from "./prescription";
+export * from "./prescriptionInput";
+export * from "./prescriptionMedicineInput";
+export * from "./refreshRequest";
+export * from "./role";
+export * from "./signupRequest";
+export * from "./signupRequestRole";
+export * from "./updateUserRequest";
+export * from "./user";
