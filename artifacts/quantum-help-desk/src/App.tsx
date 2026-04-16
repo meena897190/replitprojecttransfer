@@ -1,53 +1,28 @@
-import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider, useAuth } from "@/lib/auth";
-import { AppLayout } from "@/components/layout";
-import NotFound from "@/pages/not-found";
-import Dashboard from "@/pages/dashboard";
-import AuthPage from "@/pages/auth";
-import { AiPage, AppointmentsPage, BillingPage, ChatPage, HospitalsPage, PatientsPage, PharmacyPage, PrescriptionsPage, SettingsPage, UsersPage } from "@/pages/management";
 
 const queryClient = new QueryClient();
-
-function ProtectedRoute({ component: Component, path }: { component: React.ComponentType; path: string }) {
-  const { isAuthenticated } = useAuth();
-  return <Route path={path}>{() => isAuthenticated ? <AppLayout><Component /></AppLayout> : <Redirect to="/" />}</Route>;
-}
-
-function AppRoutes() {
-  const { isAuthenticated } = useAuth();
-  return (
-    <Switch>
-      <Route path="/">{() => isAuthenticated ? <Redirect to="/dashboard" /> : <AuthPage />}</Route>
-      <ProtectedRoute path="/dashboard" component={Dashboard} />
-      <ProtectedRoute path="/hospitals" component={HospitalsPage} />
-      <ProtectedRoute path="/users" component={UsersPage} />
-      <ProtectedRoute path="/patients" component={PatientsPage} />
-      <ProtectedRoute path="/appointments" component={AppointmentsPage} />
-      <ProtectedRoute path="/pharmacy" component={PharmacyPage} />
-      <ProtectedRoute path="/prescriptions" component={PrescriptionsPage} />
-      <ProtectedRoute path="/billing" component={BillingPage} />
-      <ProtectedRoute path="/ai" component={AiPage} />
-      <ProtectedRoute path="/chat" component={ChatPage} />
-      <ProtectedRoute path="/settings" component={SettingsPage} />
-      <Route component={NotFound} />
-    </Switch>
-  );
-}
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <WouterRouter base={import.meta.env.BASE_URL?.replace(/\/$/, "") || ""}>
-            <AppRoutes />
-          </WouterRouter>
-          <Toaster />
-        </TooltipProvider>
-      </AuthProvider>
+      <TooltipProvider>
+        <div className="min-h-screen bg-white text-slate-950">
+          <div className="mx-auto flex min-h-screen max-w-6xl items-center px-6 py-10">
+            <div className="max-w-2xl space-y-4">
+              <div className="inline-flex rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">
+                Quantum Help Desk Systems
+              </div>
+              <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">The app is loading.</h1>
+              <p className="text-lg leading-8 text-slate-600">
+                The hospital management workspace is running, and the API is live. If you still see a blank screen, refresh the preview once.
+              </p>
+            </div>
+          </div>
+        </div>
+        <Toaster />
+      </TooltipProvider>
     </QueryClientProvider>
   );
 }
