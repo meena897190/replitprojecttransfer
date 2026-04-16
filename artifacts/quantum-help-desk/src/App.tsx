@@ -1,26 +1,343 @@
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const queryClient = new QueryClient();
 
+type Role = "super_admin" | "admin" | "doctor" | "patient" | "pharmacist";
+type User = { id: string; hospitalId?: string | null; name: string; email: string; role: Role; phone?: string | null; specialty?: string | null };
+type Hospital = { id: string; name: string; address: string; phone: string; email: string; gst: string; logo?: string | null; currency: string };
+type Patient = { id: string; name: string; email: string; phone: string; age?: number; gender?: string; address?: string };
+type Appointment = { id: string; patientId: string; doctorId: string; scheduledAt: string; status: string; reason?: string };
+type Medicine = { id: string; medicineName: string; category: string; batchNumber: string; expiryDate: string; quantityAvailable: number; unitPrice: number; gstPercentage: number; supplierDetails: string };
+type Prescription = { id: string; patientId: string; doctorId: string; diagnosis: string; medicines: Array<{ name: string; quantity: number; dosage: string; duration: string; notes?: string }> };
+type Bill = { id: string; receiptNumber: string; hospitalName: string; totalAmount: number; createdAt: string };
+type ChatMessage = { id: string; senderId: string; recipientId: string; message: string; createdAt: string };
+type Summary = { hasData: boolean; hospitals: number; users: number; patients: number; appointments: number; medicines: number; lowStock: number; expiringSoon: number; salesTotal: number; recentActivity: string[] };
+
+type DataState = {
+  hospitals: Hospital[];
+  users: User[];
+  patients: Patient[];
+  appointments: Appointment[];
+  medicines: Medicine[];
+  prescriptions: Prescription[];
+  bills: Bill[];
+  chats: ChatMessage[];
+  summary: Summary | null;
+};
+
+const emptyData: DataState = {
+  hospitals: [],
+  users: [],
+  patients: [],
+  appointments: [],
+  medicines: [],
+  prescriptions: [],
+  bills: [],
+  chats: [],
+  summary: null,
+};
+
+async function api<T>(path: string, token?: string | null, options: RequestInit = {}): Promise<T> {
+  const headers = new Headers(options.headers);
+  if (!headers.has("content-type") && options.body) headers.set("content-type", "application/json");
+  if (token) headers.set("authorization", `Bearer ${token}`);
+  const response = await fetch(path, { ...options, headers });
+  const raw = await response.text();
+  const body = raw ? JSON.parse(raw) : null;
+  if (!response.ok) throw new Error(body?.message || "Request failed, try again");
+  return body as T;
+}
+
+function Field({ label, value, setValue, type = "text", required = false }: { label: string; value: string; setValue: (value: string) => void; type?: string; required?: boolean }) {
+  return (
+    <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+      <span>{label}</span>
+      <input
+        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-slate-950 outline-none transition focus:border-slate-950"
+        type={type}
+        value={value}
+        required={required}
+        onChange={(event) => setValue(event.target.value)}
+      />
+    </label>
+  );
+}
+
+function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`rounded-3xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>{children}</div>;
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">{children}</div>;
+}
+
+function Button({ children, className = "", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button className={`rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50 ${className}`} {...props}>{children}</button>;
+}
+
+function AuthScreen({ onAuth }: { onAuth: (token: string, refreshToken: string, user: User) => void }) {
+  const [mode, setMode] = useState<"signup" | "login">("signup");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const payload = mode === "signup" ? { name, email, password, role: "super_admin" } : { email, password };
+      const result = await api<{ token: string; refreshToken: string; user: User }>(`/api/auth/${mode === "signup" ? "signup" : "login"}`, null, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      onAuth(result.token, result.refreshToken, result.user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid email or password");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-white text-slate-950">
+      <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-6 py-10 lg:grid-cols-[1fr_430px]">
+        <section className="space-y-6">
+          <div className="inline-flex rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">Blank-start hospital SaaS</div>
+          <div className="space-y-4">
+            <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">Quantum Help Desk Systems</h1>
+            <p className="max-w-2xl text-lg leading-8 text-slate-600">Start with an empty database. The first action is manual Super Admin signup, then hospitals, staff, patients, inventory, appointments, prescriptions and bills are created from real input.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 p-4 text-sm text-slate-600">Multiple hospitals with isolated records.</div>
+            <div className="rounded-2xl border border-slate-200 p-4 text-sm text-slate-600">No demo hospitals, users, charts, medicines or chats.</div>
+          </div>
+        </section>
+        <Card>
+          <div className="mb-5">
+            <h2 className="text-xl font-semibold">Access workspace</h2>
+            <p className="mt-1 text-sm text-slate-500">Create the Super Admin first, or sign in after an account exists.</p>
+          </div>
+          <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-medium">
+            <button className={`rounded-lg py-2 ${mode === "signup" ? "bg-white shadow-sm" : "text-slate-500"}`} onClick={() => setMode("signup")}>Super Admin signup</button>
+            <button className={`rounded-lg py-2 ${mode === "login" ? "bg-white shadow-sm" : "text-slate-500"}`} onClick={() => setMode("login")}>Sign in</button>
+          </div>
+          {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+          <form className="space-y-4" onSubmit={submit}>
+            {mode === "signup" && <Field label="Name" value={name} setValue={setName} required />}
+            <Field label="Email" type="email" value={email} setValue={setEmail} required />
+            <Field label="Password" type="password" value={password} setValue={setPassword} required />
+            <Button className="w-full" disabled={loading}>{loading ? "Please wait" : mode === "signup" ? "Create Super Admin" : "Sign in"}</Button>
+          </form>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number | string }) {
+  return <Card><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-3xl font-semibold">{value}</p></Card>;
+}
+
+function Layout({ user, section, setSection, logout, children }: { user: User; section: string; setSection: (section: string) => void; logout: () => void; children: React.ReactNode }) {
+  const nav = ["Dashboard", "Hospitals", "Users", "Patients", "Appointments", "Pharmacy", "Prescriptions", "Billing", "AI Triage", "Chat", "Settings"];
+  const visible = nav.filter((item) => item !== "Hospitals" || user.role === "super_admin");
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-950 md:flex">
+      <aside className="border-b border-slate-200 bg-white p-4 md:min-h-screen md:w-72 md:border-b-0 md:border-r">
+        <div className="mb-5 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 font-bold text-white">Q</div>
+          <div><h1 className="font-semibold">Quantum Help Desk</h1><p className="text-xs text-slate-500">{user.role.replace("_", " ")}</p></div>
+        </div>
+        <nav className="grid gap-1">
+          {visible.map((item) => <button key={item} onClick={() => setSection(item)} className={`rounded-xl px-3 py-2 text-left text-sm font-medium ${section === item ? "bg-slate-950 text-white" : "text-slate-600 hover:bg-slate-100"}`}>{item}</button>)}
+        </nav>
+        <button onClick={logout} className="mt-5 w-full rounded-xl border border-slate-200 px-3 py-2 text-left text-sm font-medium text-red-700">Sign out</button>
+      </aside>
+      <main className="flex-1 p-5 md:p-8"><div className="mx-auto max-w-6xl">{children}</div></main>
+    </div>
+  );
+}
+
+function DataTable({ rows, empty, columns }: { rows: Record<string, unknown>[]; empty: string; columns: string[] }) {
+  if (!rows.length) return <Empty>{empty}</Empty>;
+  return (
+    <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white">
+      <table className="min-w-full text-left text-sm">
+        <thead className="bg-slate-50 text-slate-500"><tr>{columns.map((col) => <th key={col} className="px-4 py-3 font-medium">{col}</th>)}</tr></thead>
+        <tbody>{rows.map((row, index) => <tr key={String(row.id || index)} className="border-t border-slate-100">{columns.map((col) => <td key={col} className="px-4 py-3">{String(row[col] ?? "")}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function AppWorkspace() {
+  const [token, setToken] = useState(() => localStorage.getItem("token"));
+  const [user, setUser] = useState<User | null>(() => {
+    const stored = localStorage.getItem("user");
+    return stored ? JSON.parse(stored) : null;
+  });
+  const [section, setSection] = useState("Dashboard");
+  const [data, setData] = useState<DataState>(emptyData);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const firstHospital = data.hospitals[0]?.id || user?.hospitalId || "";
+  const doctors = useMemo(() => data.users.filter((item) => item.role === "doctor"), [data.users]);
+
+  async function loadAll(activeToken = token) {
+    if (!activeToken) return;
+    const [summary, hospitals, users, patients, appointments, medicines, prescriptions, bills, chats] = await Promise.all([
+      api<Summary>("/api/analytics/summary", activeToken),
+      api<Hospital[]>("/api/hospitals", activeToken),
+      api<User[]>("/api/users", activeToken),
+      api<Patient[]>("/api/patients", activeToken),
+      api<Appointment[]>("/api/appointments", activeToken),
+      api<Medicine[]>("/api/inventory", activeToken),
+      api<Prescription[]>("/api/prescriptions", activeToken),
+      api<Bill[]>("/api/bills", activeToken),
+      api<ChatMessage[]>("/api/chat/messages", activeToken),
+    ]);
+    setData({ summary, hospitals, users, patients, appointments, medicines, prescriptions, bills, chats });
+  }
+
+  useEffect(() => {
+    if (token && user) loadAll().catch((err) => setError(err instanceof Error ? err.message : "Could not load data"));
+  }, [token, user]);
+
+  function onAuth(nextToken: string, refreshToken: string, nextUser: User) {
+    localStorage.setItem("token", nextToken);
+    localStorage.setItem("refreshToken", refreshToken);
+    localStorage.setItem("user", JSON.stringify(nextUser));
+    setToken(nextToken);
+    setUser(nextUser);
+  }
+
+  function logout() {
+    localStorage.clear();
+    setToken(null);
+    setUser(null);
+    setData(emptyData);
+  }
+
+  async function submit(path: string, payload: Record<string, unknown>, success: string) {
+    setError("");
+    setMessage("");
+    try {
+      await api(path, token, { method: "POST", body: JSON.stringify(payload) });
+      setMessage(success);
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Save failed, try again");
+    }
+  }
+
+  if (!token || !user) return <AuthScreen onAuth={onAuth} />;
+
+  const patientRows = data.patients.map((item) => ({ id: item.id, Name: item.name, Email: item.email, Phone: item.phone }));
+  const userRows = data.users.map((item) => ({ id: item.id, Name: item.name, Email: item.email, Role: item.role, Hospital: item.hospitalId || "All" }));
+  const medicineRows = data.medicines.map((item) => ({ id: item.id, Medicine: item.medicineName, Category: item.category, Stock: item.quantityAvailable, Expiry: new Date(item.expiryDate).toLocaleDateString(), Price: `₹${item.unitPrice}` }));
+  const appointmentRows = data.appointments.map((item) => ({ id: item.id, Patient: item.patientId, Doctor: item.doctorId, Status: item.status, Time: new Date(item.scheduledAt).toLocaleString() }));
+  const billRows = data.bills.map((item) => ({ id: item.id, Receipt: item.receiptNumber, Hospital: item.hospitalName, Total: `₹${item.totalAmount}`, Date: new Date(item.createdAt).toLocaleString() }));
+
+  return (
+    <Layout user={user} section={section} setSection={setSection} logout={logout}>
+      <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div><h2 className="text-3xl font-semibold tracking-tight">{section}</h2><p className="mt-1 text-slate-500">All records come from your database. Empty modules show empty states.</p></div>
+        <Button onClick={() => loadAll()}>Refresh</Button>
+      </div>
+      {message && <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{message}</div>}
+      {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
+
+      {section === "Dashboard" && (
+        <div className="space-y-6">
+          {!data.summary?.hasData || data.summary.hospitals === 0 ? <Empty>No data available. Start by creating a hospital.</Empty> : null}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat label="Hospitals" value={data.summary?.hospitals ?? 0} />
+            <Stat label="Users" value={data.summary?.users ?? 0} />
+            <Stat label="Patients" value={data.summary?.patients ?? 0} />
+            <Stat label="Sales" value={`₹${data.summary?.salesTotal ?? 0}`} />
+          </div>
+        </div>
+      )}
+
+      {section === "Hospitals" && <HospitalForm submit={submit} hospitals={data.hospitals} />}
+      {section === "Users" && <UserForm submit={submit} rows={userRows} firstHospital={firstHospital} />}
+      {section === "Patients" && <PatientForm submit={submit} rows={patientRows} firstHospital={firstHospital} user={user} />}
+      {section === "Appointments" && <AppointmentForm submit={submit} rows={appointmentRows} patients={data.patients} doctors={doctors} />}
+      {section === "Pharmacy" && <MedicineForm submit={submit} rows={medicineRows} firstHospital={firstHospital} user={user} />}
+      {section === "Prescriptions" && <PrescriptionForm submit={submit} prescriptions={data.prescriptions} patients={data.patients} doctors={doctors} />}
+      {section === "Billing" && <BillingForm submit={submit} rows={billRows} prescriptions={data.prescriptions} />}
+      {section === "AI Triage" && <AiForm token={token} />}
+      {section === "Chat" && <ChatForm submit={submit} chats={data.chats} users={data.users} />}
+      {section === "Settings" && <Settings hospitals={data.hospitals} user={user} />}
+    </Layout>
+  );
+}
+
+function HospitalForm({ submit, hospitals }: { submit: (path: string, payload: Record<string, unknown>, success: string) => Promise<void>; hospitals: Hospital[] }) {
+  const [form, setForm] = useState({ name: "", address: "", phone: "", email: "", gst: "", logo: "", currency: "" });
+  return <div className="grid gap-5 lg:grid-cols-[1fr_360px]"><DataTable rows={hospitals.map((h) => ({ id: h.id, Name: h.name, Email: h.email, Phone: h.phone, GST: h.gst, Currency: h.currency }))} empty="No hospitals yet" columns={["Name", "Email", "Phone", "GST", "Currency"]} /><Card><h3 className="mb-4 font-semibold">Create hospital</h3><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit("/api/hospitals", { ...form, currency: form.currency || "INR" }, "Hospital created"); }}><Field label="Hospital Name" value={form.name} setValue={(v) => setForm({ ...form, name: v })} required /><Field label="Address" value={form.address} setValue={(v) => setForm({ ...form, address: v })} required /><Field label="Phone" value={form.phone} setValue={(v) => setForm({ ...form, phone: v })} required /><Field label="Email" type="email" value={form.email} setValue={(v) => setForm({ ...form, email: v })} required /><Field label="GST" value={form.gst} setValue={(v) => setForm({ ...form, gst: v })} required /><Field label="Logo URL" value={form.logo} setValue={(v) => setForm({ ...form, logo: v })} /><Field label="Currency" value={form.currency} setValue={(v) => setForm({ ...form, currency: v })} /><Button className="w-full">Create</Button></form></Card></div>;
+}
+
+function UserForm({ submit, rows, firstHospital }: { submit: (path: string, payload: Record<string, unknown>, success: string) => Promise<void>; rows: Record<string, unknown>[]; firstHospital: string }) {
+  const [form, setForm] = useState({ hospitalId: "", name: "", email: "", password: "", role: "doctor", phone: "", specialty: "" });
+  return <div className="grid gap-5 lg:grid-cols-[1fr_360px]"><DataTable rows={rows} empty="No users yet" columns={["Name", "Email", "Role", "Hospital"]} /><Card><h3 className="mb-4 font-semibold">Add user</h3><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit("/api/users", { ...form, hospitalId: form.hospitalId || firstHospital }, "User created"); }}><Field label="Hospital ID" value={form.hospitalId} setValue={(v) => setForm({ ...form, hospitalId: v })} /><Field label="Name" value={form.name} setValue={(v) => setForm({ ...form, name: v })} required /><Field label="Email" type="email" value={form.email} setValue={(v) => setForm({ ...form, email: v })} required /><Field label="Password" type="password" value={form.password} setValue={(v) => setForm({ ...form, password: v })} required /><Field label="Role" value={form.role} setValue={(v) => setForm({ ...form, role: v })} required /><Field label="Phone" value={form.phone} setValue={(v) => setForm({ ...form, phone: v })} /><Field label="Specialty" value={form.specialty} setValue={(v) => setForm({ ...form, specialty: v })} /><Button className="w-full">Create</Button></form></Card></div>;
+}
+
+function PatientForm({ submit, rows, firstHospital, user }: { submit: (path: string, payload: Record<string, unknown>, success: string) => Promise<void>; rows: Record<string, unknown>[]; firstHospital: string; user: User }) {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", age: "", gender: "", address: "" });
+  return <div className="grid gap-5 lg:grid-cols-[1fr_360px]"><DataTable rows={rows} empty="No patients yet" columns={["Name", "Email", "Phone"]} /><Card><h3 className="mb-4 font-semibold">Add patient</h3><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit("/api/patients", { ...form, age: form.age ? Number(form.age) : undefined, hospitalId: user.hospitalId || firstHospital }, "Patient created"); }}><Field label="Name" value={form.name} setValue={(v) => setForm({ ...form, name: v })} required /><Field label="Email" type="email" value={form.email} setValue={(v) => setForm({ ...form, email: v })} required /><Field label="Phone" value={form.phone} setValue={(v) => setForm({ ...form, phone: v })} required /><Field label="Age" type="number" value={form.age} setValue={(v) => setForm({ ...form, age: v })} /><Field label="Gender" value={form.gender} setValue={(v) => setForm({ ...form, gender: v })} /><Field label="Address" value={form.address} setValue={(v) => setForm({ ...form, address: v })} /><Button className="w-full">Create</Button></form></Card></div>;
+}
+
+function AppointmentForm({ submit, rows, patients, doctors }: { submit: (path: string, payload: Record<string, unknown>, success: string) => Promise<void>; rows: Record<string, unknown>[]; patients: Patient[]; doctors: User[] }) {
+  const [form, setForm] = useState({ patientId: "", doctorId: "", scheduledAt: "", reason: "" });
+  return <div className="grid gap-5 lg:grid-cols-[1fr_360px]"><DataTable rows={rows} empty="No appointments yet" columns={["Patient", "Doctor", "Status", "Time"]} /><Card><h3 className="mb-4 font-semibold">Create appointment</h3><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit("/api/appointments", { ...form, patientId: form.patientId || patients[0]?.id, doctorId: form.doctorId || doctors[0]?.id }, "Appointment created"); }}><Field label="Patient ID" value={form.patientId} setValue={(v) => setForm({ ...form, patientId: v })} required /><Field label="Doctor ID" value={form.doctorId} setValue={(v) => setForm({ ...form, doctorId: v })} required /><Field label="Date and Time" type="datetime-local" value={form.scheduledAt} setValue={(v) => setForm({ ...form, scheduledAt: v })} required /><Field label="Reason" value={form.reason} setValue={(v) => setForm({ ...form, reason: v })} /><Button className="w-full">Create</Button></form></Card></div>;
+}
+
+function MedicineForm({ submit, rows, firstHospital, user }: { submit: (path: string, payload: Record<string, unknown>, success: string) => Promise<void>; rows: Record<string, unknown>[]; firstHospital: string; user: User }) {
+  const [form, setForm] = useState({ medicineName: "", category: "", batchNumber: "", expiryDate: "", quantityAvailable: "", unitPrice: "", gstPercentage: "", supplierDetails: "" });
+  return <div className="grid gap-5 lg:grid-cols-[1fr_360px]"><DataTable rows={rows} empty="No medicines yet" columns={["Medicine", "Category", "Stock", "Expiry", "Price"]} /><Card><h3 className="mb-4 font-semibold">Add medicine</h3><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit("/api/inventory", { ...form, hospitalId: user.hospitalId || firstHospital, quantityAvailable: Number(form.quantityAvailable), unitPrice: Number(form.unitPrice), gstPercentage: Number(form.gstPercentage) }, "Medicine added"); }}><Field label="Medicine Name" value={form.medicineName} setValue={(v) => setForm({ ...form, medicineName: v })} required /><Field label="Category" value={form.category} setValue={(v) => setForm({ ...form, category: v })} required /><Field label="Batch Number" value={form.batchNumber} setValue={(v) => setForm({ ...form, batchNumber: v })} required /><Field label="Expiry Date" type="date" value={form.expiryDate} setValue={(v) => setForm({ ...form, expiryDate: v })} required /><Field label="Quantity" type="number" value={form.quantityAvailable} setValue={(v) => setForm({ ...form, quantityAvailable: v })} required /><Field label="Unit Price" type="number" value={form.unitPrice} setValue={(v) => setForm({ ...form, unitPrice: v })} required /><Field label="GST %" type="number" value={form.gstPercentage} setValue={(v) => setForm({ ...form, gstPercentage: v })} required /><Field label="Supplier Details" value={form.supplierDetails} setValue={(v) => setForm({ ...form, supplierDetails: v })} required /><Button className="w-full">Add</Button></form></Card></div>;
+}
+
+function PrescriptionForm({ submit, prescriptions, patients, doctors }: { submit: (path: string, payload: Record<string, unknown>, success: string) => Promise<void>; prescriptions: Prescription[]; patients: Patient[]; doctors: User[] }) {
+  const [form, setForm] = useState({ patientId: "", doctorId: "", diagnosis: "", medicineName: "", quantity: "1", dosage: "", duration: "", notes: "" });
+  const rows = prescriptions.map((p) => ({ id: p.id, Diagnosis: p.diagnosis, Patient: p.patientId, Doctor: p.doctorId, Medicines: p.medicines.length }));
+  return <div className="grid gap-5 lg:grid-cols-[1fr_360px]"><DataTable rows={rows} empty="No prescriptions yet" columns={["Diagnosis", "Patient", "Doctor", "Medicines"]} /><Card><h3 className="mb-4 font-semibold">Create prescription</h3><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit("/api/prescriptions", { patientId: form.patientId || patients[0]?.id, doctorId: form.doctorId || doctors[0]?.id, diagnosis: form.diagnosis, medicines: [{ name: form.medicineName, quantity: Number(form.quantity), dosage: form.dosage, duration: form.duration, notes: form.notes }] }, "Prescription created"); }}><Field label="Patient ID" value={form.patientId} setValue={(v) => setForm({ ...form, patientId: v })} required /><Field label="Doctor ID" value={form.doctorId} setValue={(v) => setForm({ ...form, doctorId: v })} required /><Field label="Diagnosis" value={form.diagnosis} setValue={(v) => setForm({ ...form, diagnosis: v })} required /><Field label="Medicine Name" value={form.medicineName} setValue={(v) => setForm({ ...form, medicineName: v })} required /><Field label="Quantity" type="number" value={form.quantity} setValue={(v) => setForm({ ...form, quantity: v })} required /><Field label="Dosage" value={form.dosage} setValue={(v) => setForm({ ...form, dosage: v })} required /><Field label="Duration" value={form.duration} setValue={(v) => setForm({ ...form, duration: v })} required /><Field label="Notes" value={form.notes} setValue={(v) => setForm({ ...form, notes: v })} /><Button className="w-full">Create</Button></form></Card></div>;
+}
+
+function BillingForm({ submit, rows, prescriptions }: { submit: (path: string, payload: Record<string, unknown>, success: string) => Promise<void>; rows: Record<string, unknown>[]; prescriptions: Prescription[] }) {
+  const [prescriptionId, setPrescriptionId] = useState("");
+  return <div className="grid gap-5 lg:grid-cols-[1fr_360px]"><DataTable rows={rows} empty="No bills yet" columns={["Receipt", "Hospital", "Total", "Date"]} /><Card><h3 className="mb-4 font-semibold">Generate bill</h3><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit("/api/bills/from-prescription", { prescriptionId: prescriptionId || prescriptions[0]?.id }, "Bill generated and inventory reduced"); }}><Field label="Prescription ID" value={prescriptionId} setValue={setPrescriptionId} required /><Button className="w-full">Generate</Button></form></Card></div>;
+}
+
+function AiForm({ token }: { token: string }) {
+  const [symptoms, setSymptoms] = useState("");
+  const [result, setResult] = useState<{ recommendedSpecialty: string; questions: string[]; guidance: string } | null>(null);
+  const [error, setError] = useState("");
+  return <Card><h3 className="mb-4 font-semibold">AI triage runs only when you submit symptoms</h3>{error && <div className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</div>}<textarea className="min-h-32 w-full rounded-xl border border-slate-200 p-3" value={symptoms} onChange={(e) => setSymptoms(e.target.value)} /><Button className="mt-3" onClick={async () => { setError(""); try { setResult(await api("/api/ai/triage", token, { method: "POST", body: JSON.stringify({ symptoms }) })); } catch (err) { setError(err instanceof Error ? err.message : "AI request failed"); } }}>Generate triage</Button>{result ? <div className="mt-5 rounded-2xl border p-4"><p className="font-semibold">Recommended specialty: {result.recommendedSpecialty}</p><ul className="mt-3 list-disc pl-5 text-slate-600">{result.questions.map((q) => <li key={q}>{q}</li>)}</ul><p className="mt-3 text-sm text-slate-500">{result.guidance}</p></div> : <div className="mt-5"><Empty>No AI triage generated yet</Empty></div>}</Card>;
+}
+
+function ChatForm({ submit, chats, users }: { submit: (path: string, payload: Record<string, unknown>, success: string) => Promise<void>; chats: ChatMessage[]; users: User[] }) {
+  const [form, setForm] = useState({ recipientId: "", message: "" });
+  return <div className="grid gap-5 lg:grid-cols-[1fr_360px]"><div className="space-y-3">{chats.length ? chats.map((chat) => <Card key={chat.id}><p>{chat.message}</p><p className="mt-2 font-mono text-xs text-slate-500">{chat.senderId} to {chat.recipientId}</p></Card>) : <Empty>No chats yet</Empty>}</div><Card><h3 className="mb-4 font-semibold">Send message</h3><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit("/api/chat/messages", { recipientId: form.recipientId || users[0]?.id, message: form.message }, "Message sent"); }}><Field label="Recipient ID" value={form.recipientId} setValue={(v) => setForm({ ...form, recipientId: v })} required /><Field label="Message" value={form.message} setValue={(v) => setForm({ ...form, message: v })} required /><Button className="w-full">Send</Button></form></Card></div>;
+}
+
+function Settings({ hospitals, user }: { hospitals: Hospital[]; user: User }) {
+  const hospital = hospitals.find((item) => item.id === user.hospitalId) || hospitals[0];
+  return hospital ? <Card><h3 className="font-semibold">Current hospital</h3><p className="mt-2 text-slate-600">{hospital.name} · {hospital.email} · {hospital.currency}</p><p className="mt-4 text-sm text-slate-500">Use the Hospitals page to replace saved details with new values.</p></Card> : <Empty>No hospital available to update</Empty>;
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <div className="min-h-screen bg-white text-slate-950">
-          <div className="mx-auto flex min-h-screen max-w-6xl items-center px-6 py-10">
-            <div className="max-w-2xl space-y-4">
-              <div className="inline-flex rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">
-                Quantum Help Desk Systems
-              </div>
-              <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">The app is loading.</h1>
-              <p className="text-lg leading-8 text-slate-600">
-                The hospital management workspace is running, and the API is live. If you still see a blank screen, refresh the preview once.
-              </p>
-            </div>
-          </div>
-        </div>
+        <AppWorkspace />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
