@@ -564,4 +564,94 @@ router.post("/chat/messages", requireAuth, async (req: AuthedRequest, res, next)
   }
 });
 
+router.delete("/hospitals/:id", requireAuth, requireRole("super_admin"), async (req: AuthedRequest, res, next) => {
+  try {
+    await ensureHospitalVisible(req, req.params.id);
+    await db.delete(users).where(eq(users.hospitalId, req.params.id));
+    const [deleted] = await db.delete(hospitals).where(eq(hospitals.id, req.params.id)).returning();
+    if (!deleted) throw fail("Hospital not found", 404);
+    ok(res, { success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/users/:id", requireAuth, requireRole("super_admin"), async (req: AuthedRequest, res, next) => {
+  try {
+    if (!isUuid(req.params.id)) throw fail("Please select a valid user from the list", 400);
+    if (req.params.id === req.user!.id) throw fail("You cannot delete your own Super Admin account while signed in", 400);
+    const [deleted] = await db.delete(users).where(eq(users.id, req.params.id)).returning();
+    if (!deleted) throw fail("User not found", 404);
+    ok(res, { success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/patients/:id", requireAuth, requireRole("super_admin"), async (req: AuthedRequest, res, next) => {
+  try {
+    if (!isUuid(req.params.id)) throw fail("Please select a valid patient from the list", 400);
+    const [deleted] = await db.delete(patients).where(eq(patients.id, req.params.id)).returning();
+    if (!deleted) throw fail("Patient not found", 404);
+    ok(res, { success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/appointments/:id", requireAuth, requireRole("super_admin"), async (req: AuthedRequest, res, next) => {
+  try {
+    if (!isUuid(req.params.id)) throw fail("Please select a valid appointment from the list", 400);
+    const [deleted] = await db.delete(appointments).where(eq(appointments.id, req.params.id)).returning();
+    if (!deleted) throw fail("Appointment not found", 404);
+    ok(res, { success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/inventory/:id", requireAuth, requireRole("super_admin"), async (req: AuthedRequest, res, next) => {
+  try {
+    if (!isUuid(req.params.id)) throw fail("Please select a valid medicine from the list", 400);
+    const [deleted] = await db.delete(medicines).where(eq(medicines.id, req.params.id)).returning();
+    if (!deleted) throw fail("Medicine not found", 404);
+    ok(res, { success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/prescriptions/:id", requireAuth, requireRole("super_admin"), async (req: AuthedRequest, res, next) => {
+  try {
+    if (!isUuid(req.params.id)) throw fail("Please select a valid prescription from the list", 400);
+    const [deleted] = await db.delete(prescriptions).where(eq(prescriptions.id, req.params.id)).returning();
+    if (!deleted) throw fail("Prescription not found", 404);
+    ok(res, { success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/bills/:id", requireAuth, requireRole("super_admin"), async (req: AuthedRequest, res, next) => {
+  try {
+    if (!isUuid(req.params.id)) throw fail("Please select a valid bill from the list", 400);
+    const [deleted] = await db.delete(bills).where(eq(bills.id, req.params.id)).returning();
+    if (!deleted) throw fail("Bill not found", 404);
+    ok(res, { success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/chat/messages/:id", requireAuth, requireRole("super_admin"), async (req: AuthedRequest, res, next) => {
+  try {
+    if (!isUuid(req.params.id)) throw fail("Please select a valid chat message from the list", 400);
+    const [deleted] = await db.delete(chatMessages).where(eq(chatMessages.id, req.params.id)).returning();
+    if (!deleted) throw fail("Chat message not found", 404);
+    ok(res, { success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

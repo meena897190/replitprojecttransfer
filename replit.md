@@ -40,8 +40,11 @@ pnpm workspace monorepo using TypeScript. The project now includes Quantum Help 
 - Super Admin creates hospitals manually, then assigns users to hospitals.
 - Tenant data is isolated with `hospitalId` on hospital-scoped tables.
 - Admins and hospital users are restricted to their assigned hospital.
+- Hospital, patient, prescription, bill, medicine, appointment, and user IDs are visible in the UI for admin workflows.
+- Super Admin can delete existing hospitals and records from the UI; hospital deletion also removes hospital-scoped data.
 - Pharmacy inventory prevents billing against expired, missing, or insufficient stock medicines.
 - Billing from prescriptions automatically reduces inventory.
 - Analytics are calculated from real database records; blank databases return no-data states.
+- AI triage can analyze selected patient and prescription context plus submitted symptoms.
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
