@@ -33,9 +33,10 @@ app.use("/api", router);
 
 app.use((err: Error & { status?: number }, req: Request, res: Response, _next: NextFunction) => {
   req.log?.error({ err }, "Request failed");
+  const isInvalidUuid = err.message?.includes("invalid input syntax for type uuid");
   res.status(err.status ?? 500).json({
     success: false,
-    message: err.message || "Something went wrong",
+    message: isInvalidUuid ? "Please select a valid item from the list" : err.message || "Something went wrong",
   });
 });
 

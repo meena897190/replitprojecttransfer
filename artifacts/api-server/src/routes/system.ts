@@ -38,6 +38,10 @@ function fail(message: string, status = 400): ApiError {
   return err;
 }
 
+function isUuid(value: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 function ok(res: Response, data: unknown) {
   res.json(data);
 }
@@ -149,6 +153,7 @@ function tenantHospitalId(req: AuthedRequest, requested?: string | null) {
   if (!req.user) throw fail("Session expired, login again", 401);
   if (req.user.role === "super_admin") {
     if (!requested) throw fail("Hospital is required", 400);
+    if (!isUuid(requested)) throw fail("Please select a valid hospital from the list", 400);
     return requested;
   }
   if (!req.user.hospitalId) throw fail("Your account is not assigned to a hospital", 403);
@@ -157,6 +162,7 @@ function tenantHospitalId(req: AuthedRequest, requested?: string | null) {
 }
 
 async function ensureHospitalVisible(req: AuthedRequest, hospitalId: string) {
+  if (!isUuid(hospitalId)) throw fail("Please select a valid hospital from the list", 400);
   if (req.user?.role !== "super_admin" && req.user?.hospitalId !== hospitalId) throw fail("Cannot access another hospital", 403);
   const [hospital] = await db.select().from(hospitals).where(eq(hospitals.id, hospitalId)).limit(1);
   if (!hospital) throw fail("Hospital not found", 404);
